@@ -4,209 +4,80 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SQM Price Calculator</title>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:24px;background:#f3f6fa;color:#182230;font-family:Arial,sans-serif}
 .wrap{max-width:1250px;margin:auto}
 header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px}
-h1{font-size:25px;margin:0 0 5px}
-.sub{color:#667085;font-size:13px}
-.actions{display:flex;gap:8px}
+h1{font-size:25px;margin:0 0 5px}.sub{color:#667085;font-size:13px}.actions{display:flex;gap:8px}
 button{border:0;border-radius:8px;padding:10px 15px;font-weight:bold;cursor:pointer}
-.add{background:#175cd3;color:white}
-.reset{background:#e4e7ec;color:#344054}
+.add{background:#175cd3;color:white}.reset{background:#e4e7ec;color:#344054}
 .panel{background:white;border:1px solid #e4e7ec;border-radius:14px;padding:16px;margin-bottom:16px}
-.section-title{font-size:17px;margin:0 0 14px}
-.adjustments{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:520px;margin-top:16px}
+.section-title{font-size:17px;margin:0 0 14px}.adjustments{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:520px;margin-top:16px}
 label{display:block;color:#475467;font-size:12px;margin-bottom:6px}
 input,select{width:100%;padding:10px 9px;border:1px solid #d0d5dd;border-radius:7px;font:inherit;font-size:14px;background:white}
+.height-control{display:flex;gap:3px;align-items:center}.height-control select{min-width:0;flex:1}.height-control .manual-height{min-width:0;flex:1}.height-arrows{display:flex;flex-direction:column;gap:1px}.height-arrows button{width:22px;height:15px;padding:0;border-radius:3px;background:#eef4ff;color:#1849a9;font-size:10px;line-height:13px}.height-arrows[hidden]{display:none}
+.height-control button{padding:9px 11px;background:#eef4ff;color:#1849a9;white-space:nowrap}.height-control button:disabled{opacity:.45;cursor:default}
+.manual-height[hidden]{display:none}
 .totals{display:grid;grid-template-columns:repeat(3,minmax(150px,1fr));gap:12px}
-.metric{background:#f8fafc;border:1px solid #eaecf0;border-radius:10px;padding:13px}
-.metric label{color:#667085}
-.metric strong{font-size:21px;font-variant-numeric:tabular-nums}
-.metric.net{background:#ecfdf3;border-color:#abefc6}
-.metric.net strong{color:#067647}
-.table-wrap{overflow-x:auto}
-table{border-collapse:collapse;width:100%;min-width:760px}
+.metric{background:#f8fafc;border:1px solid #eaecf0;border-radius:10px;padding:13px}.metric label{color:#667085}
+.metric strong{font-size:21px;font-variant-numeric:tabular-nums}.metric.net{background:#ecfdf3;border-color:#abefc6}.metric.net strong{color:#067647}
+.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:760px}
 th{background:#f2f4f7;color:#475467;font-size:12px;text-align:left;padding:11px 9px;white-space:nowrap}
-td{padding:7px 8px;border-bottom:1px solid #eaecf0}
-td:first-child{text-align:center;color:#667085;width:55px}
-.calc{text-align:right;white-space:nowrap;padding-right:14px;font-variant-numeric:tabular-nums}
-.hint{font-size:12px;color:#667085;margin-top:12px}
-
-@media(max-width:650px){
-body{padding:13px}
-header{align-items:flex-start}
-h1{font-size:21px}
-.actions{width:100%}
-.actions button{flex:1}
-.totals{grid-template-columns:1fr 1fr}
-.metric.net{grid-column:1/-1}
-.metric strong{font-size:19px}
-}
+td{padding:7px 8px;border-bottom:1px solid #eaecf0}td:first-child{text-align:center;color:#667085;width:55px}
+.calc{text-align:right;white-space:nowrap;padding-right:14px;font-variant-numeric:tabular-nums}.hint{font-size:12px;color:#667085;margin-top:12px}
+@media(max-width:650px){body{padding:13px}header{align-items:flex-start}h1{font-size:21px}.actions{width:100%}.actions button{flex:1}.totals{grid-template-columns:1fr 1fr}.metric.net{grid-column:1/-1}.metric strong{font-size:19px}}
 </style>
 </head>
-
 <body>
 <div class="wrap">
-
-<header>
-  <div>
-    <h1>SQM Price Calculator</h1>
-    <div class="sub">Width × Height × Price per SQM</div>
-  </div>
-  <div class="actions">
-    <button class="add" onclick="addRow()">+ Add Row</button>
-    <button class="reset" onclick="clearAll()">Clear</button>
-  </div>
-</header>
-
-<section class="panel">
-  <h3 class="section-title">Results</h3>
-
-  <!-- TOTALS FIRST -->
-  <div class="totals">
-    <div class="metric">
-      <label>Total Price (KD)</label>
-      <strong id="total">0.000</strong>
-    </div>
-
-    <div class="metric">
-      <label>Adjustment (KD)</label>
-      <strong id="adjustment">0.000</strong>
-    </div>
-
-    <div class="metric net">
-      <label>Net Total (KD)</label>
-      <strong id="netTotal">0.000</strong>
-    </div>
-  </div>
-
-  <!-- ADJUSTMENTS BELOW TOTALS -->
-  <div class="adjustments">
-    <div>
-      <label for="discount">Discount (%)</label>
-      <input id="discount" type="number" min="0" step="any"
-      value="0" oninput="calculate()">
-    </div>
-
-    <div>
-      <label for="addition">Addition (%)</label>
-      <input id="addition" type="number" min="0" step="any"
-      value="0" oninput="calculate()">
-    </div>
-  </div>
-</section>
-
-<section class="panel">
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>SL. NO.</th>
-          <th>WIDTH (M)</th>
-          <th>HEIGHT (M)</th>
-          <th>PRICE (KD / SQM)</th>
-          <th>SUB TOTAL (KD)</th>
-        </tr>
-      </thead>
-      <tbody id="tableBody"></tbody>
-    </table>
-  </div>
-
-  <div class="hint">
-    Enter width and select height and price from the dropdowns.
-  </div>
-</section>
-
+<header><div><h1>SQM Price Calculator</h1><div class="sub">Width × Height × Price per SQM</div></div><div class="actions"><button class="add" onclick="addRow()">+ Add Row</button><button class="reset" onclick="clearAll()">Clear</button></div></header>
+<section class="panel"><h3 class="section-title">Results</h3><div class="totals"><div class="metric"><label>Total Price (KD)</label><strong id="total">0.000</strong></div><div class="metric"><label>Adjustment (KD)</label><strong id="adjustment">0.000</strong></div><div class="metric net"><label>Net Total (KD)</label><strong id="netTotal">0.000</strong></div></div><div class="adjustments"><div><label for="discount">Discount (%)</label><input id="discount" type="number" min="0" step="any" value="0" oninput="calculate()"></div><div><label for="addition">Addition (%)</label><input id="addition" type="number" min="0" step="any" value="0" oninput="calculate()"></div></div></section>
+<section class="panel"><div class="table-wrap"><table><thead><tr><th>SL. NO.</th><th>WIDTH (M)</th><th>HEIGHT (M)</th><th>PRICE (KD / SQM)</th><th>SUB TOTAL (KD)</th></tr></thead><tbody id="tableBody"></tbody></table></div><div class="hint">Choose a preset height. At 2.8 m, use the arrows to adjust in 0.1 m steps.</div></section>
 </div>
-
 <script>
-
 function addRow(){
-  const tbody=document.getElementById("tableBody");
-  const row=document.createElement("tr");
-  const number=tbody.children.length+1;
-
-  row.innerHTML=`
-    <td>${number}</td>
-
-    <td>
-      <input type="number" min="0" step="any"
-      class="width" placeholder="Width"
-      oninput="calculate()">
-    </td>
-
-    <td>
-      <select class="height" onchange="calculate()">
-        <option value="" selected disabled>Select</option>
-        <option value="0.7">0.7</option>
-        <option value="1.4">1.4</option>
-        <option value="2.1">2.1</option>
-        <option value="2.8">2.8</option>
-      </select>
-    </td>
-
-    <td>
-      <select class="price" onchange="calculate()">
-        <option value="" selected disabled>Select</option>
-        <option value="50">50</option>
-        <option value="135">135</option>
-      </select>
-    </td>
-
-    <td class="calc subtotal">0.000</td>
-  `;
-
-  tbody.appendChild(row);
-  calculate();
+  const tbody=document.getElementById("tableBody"),row=document.createElement("tr");
+  row.innerHTML=`<td></td><td><input type="number" min="0" step="any" class="width" placeholder="Width" oninput="calculate()"></td>
+    <td><div class="height-control"><select class="height-preset" aria-label="Height" onchange="syncHeightControls(this);calculate()"><option value="" selected disabled>Select</option><option value="0.7">0.7</option><option value="1.4">1.4</option><option value="2.1">2.1</option><option value="2.8">2.8</option></select><span class="height-arrows" hidden><button type="button" title="Raise height by 0.1 m" aria-label="Raise height" onclick="adjustHeight(this,0.1)">▲</button><button type="button" title="Lower height by 0.1 m" aria-label="Lower height" onclick="adjustHeight(this,-0.1)">▼</button></span></div></td>
+    <td><select class="price" onchange="calculate()"><option value="" selected disabled>Select</option><option value="50">50</option><option value="135">135</option></select></td><td class="calc subtotal">0.000</td>`;
+  tbody.appendChild(row);renumberRows();calculate();
 }
-
+function syncHeightControls(select){
+  const value=parseFloat(select.value),arrows=select.closest("tr").querySelector(".height-arrows");
+  arrows.hidden=!(Number.isFinite(value)&&value>=2.8);
+}
+function adjustHeight(button,delta){
+  const select=button.closest("tr").querySelector(".height-preset");
+  let value=parseFloat(select.value);
+  if(!Number.isFinite(value))return;
+  value=Math.max(2.8,Math.round((value+delta)*10)/10);
+  const valueText=value.toFixed(1);
+  select.querySelectorAll("option[data-raised]").forEach(option=>option.remove());
+  let option=Array.from(select.options).find(item=>item.value===valueText);
+  if(!option){option=new Option(valueText,valueText);option.dataset.raised="true";select.add(option);}
+  select.value=valueText;syncHeightControls(select);calculate();
+}function renumberRows(){document.querySelectorAll("#tableBody tr").forEach((row,index)=>row.firstElementChild.textContent=index+1)}
 function calculate(){
   let total=0;
-
   document.querySelectorAll("#tableBody tr").forEach(row=>{
-    const width=parseFloat(row.querySelector(".width").value)||0;
-    const height=parseFloat(row.querySelector(".height").value)||0;
-    const price=parseFloat(row.querySelector(".price").value)||0;
-
-    const subtotal=width*height*price;
-
-    row.querySelector(".subtotal").textContent=subtotal.toFixed(3);
-    total+=subtotal;
+    const width=parseFloat(row.querySelector(".width").value)||0,select=row.querySelector(".height-preset");
+    const height=parseFloat(select.value)||0,price=parseFloat(row.querySelector(".price").value)||0;
+    const subtotal=width*height*price;row.querySelector(".subtotal").textContent=subtotal.toFixed(3);total+=subtotal;
   });
-
-  const discount=parseFloat(document.getElementById("discount").value)||0;
-  const addition=parseFloat(document.getElementById("addition").value)||0;
-
-  const net=total*(1-discount/100+addition/100);
-  const adjustment=net-total;
-
-  document.getElementById("total").textContent=total.toFixed(3);
-  document.getElementById("adjustment").textContent=adjustment.toFixed(3);
-  document.getElementById("netTotal").textContent=net.toFixed(3);
+  const discount=parseFloat(document.getElementById("discount").value)||0,addition=parseFloat(document.getElementById("addition").value)||0;
+  const net=total*(1-discount/100+addition/100),adjustment=net-total;
+  document.getElementById("total").textContent=total.toFixed(3);document.getElementById("adjustment").textContent=adjustment.toFixed(3);document.getElementById("netTotal").textContent=net.toFixed(3);
 }
-
-function clearAll(){
-  document.getElementById("tableBody").innerHTML="";
-  document.getElementById("discount").value=0;
-  document.getElementById("addition").value=0;
-
-  for(let i=0;i<50;i++){
-    addRow();
-  }
-
-  calculate();
-}
-
-// Initial 50 blank rows
-for(let i=0;i<50;i++){
-  addRow();
-}
-
-calculate();
-
+function clearAll(){document.getElementById("tableBody").innerHTML="";document.getElementById("discount").value=0;document.getElementById("addition").value=0;for(let i=0;i<50;i++)addRow();calculate()}
+for(let i=0;i<50;i++)addRow();calculate();
 </script>
 </body>
 </html>
+
+
+
+
+
+
+
