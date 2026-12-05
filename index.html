@@ -13,7 +13,7 @@ h1{font-size:25px;margin:0 0 5px}.sub{color:#667085;font-size:13px}.actions{disp
 button{border:0;border-radius:8px;padding:10px 15px;font-weight:bold;cursor:pointer}
 .add{background:#175cd3;color:white}.reset{background:#e4e7ec;color:#344054}
 .panel{background:white;border:1px solid #e4e7ec;border-radius:14px;padding:16px;margin-bottom:16px}
-.section-title{font-size:17px;margin:0 0 14px}.adjustments{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:520px;margin-top:16px}
+.section-title{font-size:17px;margin:0 0 14px}.section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.section-heading .section-title{margin:0}.adjustments{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:520px;margin-top:16px}
 label{display:block;color:#475467;font-size:12px;margin-bottom:6px}
 input,select{width:100%;padding:10px 9px;border:1px solid #d0d5dd;border-radius:7px;font:inherit;font-size:14px;background:white}
 .height-control{display:flex;gap:3px;align-items:center}.height-control select{min-width:0;flex:1}.height-control .manual-height{min-width:0;flex:1}.height-arrows{display:flex;flex-direction:column;gap:1px}.height-arrows button{width:22px;height:15px;padding:0;border-radius:3px;background:#eef4ff;color:#1849a9;font-size:10px;line-height:13px}.height-arrows[hidden]{display:none}
@@ -31,17 +31,22 @@ td{padding:7px 8px;border-bottom:1px solid #eaecf0}td:first-child{text-align:cen
 </head>
 <body>
 <div class="wrap">
-<header><div><h1>SQM Price Calculator</h1><div class="sub">Width × Height × Price per SQM</div></div><div class="actions"><button class="add" onclick="addRow()">+ Add Row</button><button class="reset" onclick="clearAll()">Clear</button></div></header>
-<section class="panel"><h3 class="section-title">Results</h3><div class="totals"><div class="metric"><label>Total Price (KD)</label><strong id="total">0.000</strong></div><div class="metric"><label>Adjustment (KD)</label><strong id="adjustment">0.000</strong></div><div class="metric net"><label>Net Total (KD)</label><strong id="netTotal">0.000</strong></div></div><div class="adjustments"><div><label for="discount">Discount (%)</label><input id="discount" type="number" min="0" step="any" value="0" oninput="calculate()"></div><div><label for="addition">Addition (%)</label><input id="addition" type="number" min="0" step="any" value="0" oninput="calculate()"></div></div></section>
-<section class="panel"><div class="table-wrap"><table><thead><tr><th>SL. NO.</th><th>WIDTH (M)</th><th>HEIGHT (M)</th><th>PRICE (KD / SQM)</th><th>SUB TOTAL (KD)</th></tr></thead><tbody id="tableBody"></tbody></table></div><div class="hint">Choose a preset height. At 2.8 m, use the arrows to adjust in 0.1 m steps.</div></section>
+<header><div><h1>SQM Price Calculator</h1><div class="sub">Width × Height × Price per SQM</div></div><div class="actions"><button class="add" onclick="addSqmRow()">+ Add SQM Row</button><button class="reset" onclick="clearAll()">Clear</button></div></header>
+<section class="panel"><h3 class="section-title">Results</h3><div class="totals"><div class="metric"><label>Total Price (KD)</label><strong id="total">0.000</strong></div><div class="metric"><label>Total SQM</label><strong id="totalSqm">0.000</strong></div><div class="metric"><label>Adjustment (KD)</label><strong id="adjustment">0.000</strong></div><div class="metric net"><label>Net Total (KD)</label><strong id="netTotal">0.000</strong></div></div><div class="adjustments"><div><label for="discount">Discount (%)</label><input id="discount" type="number" min="0" step="any" value="0" oninput="calculate()"></div><div><label for="addition">Addition (%)</label><input id="addition" type="number" min="0" step="any" value="0" oninput="calculate()"></div></div></section>
+<section class="panel"><h3 class="section-title">SQM Measurements</h3><div class="table-wrap"><table><thead><tr><th>SL. NO.</th><th>WIDTH (M)</th><th>HEIGHT (M)</th><th>SQM</th><th>PRICE (KD / SQM)</th><th>SUB TOTAL (KD)</th></tr></thead><tbody id="tableBody"></tbody></table></div><div class="hint">Choose a preset height. At 2.8 m, use the arrows to adjust in 0.1 m steps.</div></section><section class="panel"><div class="section-heading"><h3 class="section-title">Set Measurements</h3><button class="add" onclick="addSetRow()">+ Add SET Row</button></div><div class="table-wrap"><table><thead><tr><th>SL. NO.</th><th>UNIT PRICE (KD)</th><th>QUANTITY</th><th>SUB TOTAL (KD)</th></tr></thead><tbody id="setTableBody"></tbody></table></div></section>
 </div>
 <script>
-function addRow(){
+function addSqmRow(){
   const tbody=document.getElementById("tableBody"),row=document.createElement("tr");
   row.innerHTML=`<td></td><td><input type="number" min="0" step="any" class="width" placeholder="Width" oninput="calculate()"></td>
     <td><div class="height-control"><select class="height-preset" aria-label="Height" onchange="syncHeightControls(this);calculate()"><option value="" selected disabled>Select</option><option value="0.7">0.7</option><option value="1.4">1.4</option><option value="2.1">2.1</option><option value="2.8">2.8</option></select><span class="height-arrows" hidden><button type="button" title="Raise height by 0.1 m" aria-label="Raise height" onclick="adjustHeight(this,0.1)">▲</button><button type="button" title="Lower height by 0.1 m" aria-label="Lower height" onclick="adjustHeight(this,-0.1)">▼</button></span></div></td>
-    <td><select class="price" onchange="calculate()"><option value="" selected disabled>Select</option><option value="50">50</option><option value="135">135</option></select></td><td class="calc subtotal">0.000</td>`;
-  tbody.appendChild(row);renumberRows();calculate();
+    <td class="calc sqm">0.000</td><td><select class="price" onchange="calculate()"><option value="" selected disabled>Select</option><option value="50">50</option><option value="135">135</option></select></td><td class="calc subtotal">0.000</td>`;
+  tbody.appendChild(row);renumberRows(tbody);calculate();
+}
+function addSetRow(){
+  const tbody=document.getElementById("setTableBody"),row=document.createElement("tr");
+  row.innerHTML=`<td></td><td><input type="number" min="0" step="any" class="unit-price" placeholder="Unit price" oninput="calculate()"></td><td><input type="number" min="0" step="any" class="quantity" placeholder="Quantity" oninput="calculate()"></td><td class="calc set-subtotal">0.000</td>`;
+  tbody.appendChild(row);renumberRows(tbody);calculate();
 }
 function syncHeightControls(select){
   const value=parseFloat(select.value),arrows=select.closest("tr").querySelector(".height-arrows");
@@ -57,25 +62,32 @@ function adjustHeight(button,delta){
   let option=Array.from(select.options).find(item=>item.value===valueText);
   if(!option){option=new Option(valueText,valueText);option.dataset.raised="true";select.add(option);}
   select.value=valueText;syncHeightControls(select);calculate();
-}function renumberRows(){document.querySelectorAll("#tableBody tr").forEach((row,index)=>row.firstElementChild.textContent=index+1)}
+}
+function renumberRows(tbody){tbody.querySelectorAll("tr").forEach((row,index)=>row.firstElementChild.textContent=index+1)}
 function calculate(){
-  let total=0;
+  let total=0,totalSqm=0;
   document.querySelectorAll("#tableBody tr").forEach(row=>{
     const width=parseFloat(row.querySelector(".width").value)||0,select=row.querySelector(".height-preset");
     const height=parseFloat(select.value)||0,price=parseFloat(row.querySelector(".price").value)||0;
-    const subtotal=width*height*price;row.querySelector(".subtotal").textContent=subtotal.toFixed(3);total+=subtotal;
+    const sqm=width*height,subtotal=sqm*price;
+    row.querySelector(".sqm").textContent=sqm.toFixed(3);row.querySelector(".subtotal").textContent=subtotal.toFixed(3);totalSqm+=sqm;total+=subtotal;
+  });
+  document.querySelectorAll("#setTableBody tr").forEach(row=>{
+    const unitPrice=parseFloat(row.querySelector(".unit-price").value)||0,quantity=parseFloat(row.querySelector(".quantity").value)||0;
+    const subtotal=unitPrice*quantity;row.querySelector(".set-subtotal").textContent=subtotal.toFixed(3);total+=subtotal;
   });
   const discount=parseFloat(document.getElementById("discount").value)||0,addition=parseFloat(document.getElementById("addition").value)||0;
   const net=total*(1-discount/100+addition/100),adjustment=net-total;
-  document.getElementById("total").textContent=total.toFixed(3);document.getElementById("adjustment").textContent=adjustment.toFixed(3);document.getElementById("netTotal").textContent=net.toFixed(3);
+  document.getElementById("total").textContent=total.toFixed(3);document.getElementById("totalSqm").textContent=totalSqm.toFixed(3);document.getElementById("adjustment").textContent=adjustment.toFixed(3);document.getElementById("netTotal").textContent=net.toFixed(3);
 }
-function clearAll(){document.getElementById("tableBody").innerHTML="";document.getElementById("discount").value=0;document.getElementById("addition").value=0;for(let i=0;i<50;i++)addRow();calculate()}
-for(let i=0;i<50;i++)addRow();calculate();
-</script>
+function clearAll(){
+  document.getElementById("tableBody").innerHTML="";document.getElementById("setTableBody").innerHTML="";
+  document.getElementById("discount").value=0;document.getElementById("addition").value=0;
+  for(let i=0;i<5;i++){addSqmRow();addSetRow()}calculate();
+}
+for(let i=0;i<5;i++){addSqmRow();addSetRow()}calculate();</script>
 </body>
 </html>
-
-
 
 
 
